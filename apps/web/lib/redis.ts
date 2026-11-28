@@ -1,0 +1,38 @@
+import { getRedisConnection, Queue } from '@repo/redis';
+export * from '@repo/redis';
+
+const REDIS_URL = process.env.REDIS_URL || '';
+
+// Lazy initialization of Redis client and queue to avoid connection errors during Next.js build
+let redisInstance: ReturnType<typeof getRedisConnection> | null = null;
+let registrationQueue: Queue | null = null;
+
+export const isRedisConfigured = () => Boolean(process.env.REDIS_URL);
+
+export const getRedisClient = () => {
+  const url = process.env.REDIS_URL || REDIS_URL;
+  if (!url) {
+    throw new Error('REDIS_URL environment variable is missing');
+  }
+  if (!redisInstance) {
+    redisInstance = getRedisConnection(url);
+  }
+  return redisInstance;
+};
+
+export const getRegistrationQueue = () => {
+  if (!registrationQueue) {
+    registrationQueue = new Queue('registrations-queue', {
+      connection: getRedisClient(),
+      defaultJobOptions: {
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 1000,
+        },
+        removeOnComplete: true,
+      },
+    });
+  }
+  return registrationQueue;
+};
