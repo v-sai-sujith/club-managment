@@ -51,11 +51,13 @@ const worker = new Worker<RegistrationJobData>(
     }
 
     // Insert registration row into Supabase using service role client
+    const ticketCode = `CP-${crypto.randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase()}`;
     const { data, error } = await supabase
       .from('registrations')
       .insert({
         event_id: eventId,
         student_user_id: studentUserId,
+        ticket_code: ticketCode,
       })
       .select()
       .single();

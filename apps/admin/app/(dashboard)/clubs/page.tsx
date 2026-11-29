@@ -1,31 +1,34 @@
 import { createAdminServiceClient } from '../../../lib/supabase';
-import ClubsClient from './ClubsClient';
+import { ClubsClient } from './ClubsClient';
 
 export const revalidate = 0;
 
-export default async function ClubManagementPage() {
-  const supabase = createAdminServiceClient();
+export default async function AdminClubsPage() {
+  const serviceClient = createAdminServiceClient();
 
-  const { data: clubs } = await supabase
-    .from('clubs')
-    .select('*')
-    .order('name', { ascending: true });
+  const [{ data: clubs }, { data: events }, { data: coords }] = await Promise.all([
+    serviceClient.from('clubs').select('*').order('name', { ascending: true }),
+    serviceClient.from('events').select('id, club_id'),
+    serviceClient.from('coordinator_profiles').select('user_id, club_id, status'),
+  ]);
 
-  const clubList = clubs || [];
+  const eventCounts: Record<string, number> = {};
+  for (const e of events || []) {
+    eventCounts[e.club_id] = (eventCounts[e.club_id] || 0) + 1;
+  }
+
+  const coordCounts: Record<string, number> = {};
+  for (const c of coords || []) {
+    if (c.status === 'approved') {
+      coordCounts[c.club_id] = (coordCounts[c.club_id] || 0) + 1;
+    }
+  }
 
   return (
-    <div className="space-y-10 w-full">
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-          Club{' '}
-          <span className="text-blue-600 underline decoration-blue-200 decoration-wavy underline-offset-8">
-            Management
-          </span>
-        </h1>
-        <p className="text-slate-500 text-sm mt-2">Create, configure, and delete university clubs.</p>
-      </div>
-
-      <ClubsClient initialClubs={clubList} />
-    </div>
+    <ClubsClient
+      initialClubs={clubs || []}
+      eventCounts={eventCounts}
+      coordCounts={coordCounts}
+    />
   );
 }

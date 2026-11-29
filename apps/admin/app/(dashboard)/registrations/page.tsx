@@ -1,85 +1,38 @@
-import type { ClubRow, EventRow, RegistrationRow, StudentProfileRow } from '@repo/supabase';
 import { createAdminServiceClient } from '../../../lib/supabase';
-import { deleteRegistrationAction } from '../../actions/admin';
+import { RegistrationsClient, type AdminRegistrationItem } from './RegistrationsClient';
 
 export const revalidate = 0;
 
-type RegistrationItem = RegistrationRow & {
-  events: (Pick<EventRow, 'title'> & { clubs: Pick<ClubRow, 'name'> | null }) | null;
-  student_profiles: Pick<StudentProfileRow, 'name' | 'college'> | null;
-};
+export default async function AdminRegistrationsPage() {
+  const serviceClient = createAdminServiceClient();
 
-export default async function RegistrationsOversightPage() {
-  const supabase = createAdminServiceClient();
-
-  const { data: registrations } = await supabase
+  const { data } = await serviceClient
     .from('registrations')
-    .select('*, events(title, clubs(name)), student_profiles(name, college)')
-    .order('registered_at', { ascending: false });
+    .select(
+      'id, event_id, student_user_id, registered_at, ticket_code, attended, checked_in_at, events(title, clubs(name)), student_profiles(name, usn, profiles(email))'
+    )
+    .order('registered_at', { ascending: false })
+    .limit(500);
 
-  const regList = (registrations || []) as unknown as RegistrationItem[];
+  const items: AdminRegistrationItem[] = (data || []).map((row) => {
+    const ev = row.events as unknown as { title: string; clubs: { name: string } | null } | null;
+    const sp = row.student_profiles as unknown as {
+      name: string;
+      usn: string | null;
+      profiles: { email: string } | null;
+    } | null;
+    return {
+      id: row.id,
+      ticketCode: row.ticket_code,
+      attended: Boolean(row.attended),
+      registeredAt: row.registered_at,
+      eventTitle: ev?.title || 'Event',
+      clubName: ev?.clubs?.name || 'Club',
+      studentName: sp?.name || 'Student',
+      studentEmail: sp?.profiles?.email || '',
+      usn: sp?.usn || null,
+    };
+  });
 
-  const handleDelete = async (regId: string) => {
-    'use server';
-    await deleteRegistrationAction(regId);
-  };
-
-  return (
-    <div className="space-y-10 w-full">
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-          Registration{' '}
-          <span className="text-blue-600 underline decoration-blue-200 decoration-wavy underline-offset-8">
-            Oversight
-          </span>
-        </h1>
-        <p className="text-slate-500 text-sm mt-2">Audit and remove registrations across all events and clubs.</p>
-      </div>
-
-      <div className="glass-panel rounded-2xl overflow-hidden">
-        {regList.length === 0 ? (
-          <div className="text-center py-16 text-slate-500 text-sm">
-            No registrations exist on the platform.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/50 text-slate-500 font-bold uppercase tracking-wider">
-                  <th className="p-4">Student</th>
-                  <th className="p-4">Event</th>
-                  <th className="p-4">Club</th>
-                  <th className="p-4">Registered At</th>
-                  <th className="p-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {regList.map((reg) => (
-                  <tr key={reg.id} className="hover:bg-slate-50/50 transition">
-                    <td className="p-4">
-                      <div className="font-semibold text-slate-800">{reg.student_profiles?.name}</div>
-                      <div className="text-[10px] text-slate-400 font-medium">{reg.student_profiles?.college}</div>
-                    </td>
-                    <td className="p-4 font-semibold text-slate-700">{reg.events?.title}</td>
-                    <td className="p-4 text-slate-600">{reg.events?.clubs?.name}</td>
-                    <td className="p-4 text-slate-500">{new Date(reg.registered_at).toLocaleString()}</td>
-                    <td className="p-4 text-right">
-                      <form action={handleDelete.bind(null, reg.id)}>
-                        <button
-                          type="submit"
-                          className="px-3 py-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg text-[10px] font-semibold transition"
-                        >
-                          Remove
-                        </button>
-                      </form>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+  return <RegistrationsClient registrations={items} />;
 }

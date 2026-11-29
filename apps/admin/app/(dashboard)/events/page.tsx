@@ -1,38 +1,36 @@
-import type { ClubRow, EventRow } from '@repo/supabase';
 import { createAdminServiceClient } from '../../../lib/supabase';
-import EventsClient from './EventsClient';
+import { EventsClient, type AdminEventItem } from './EventsClient';
 
 export const revalidate = 0;
 
-type EventWithClubName = EventRow & {
-  clubs: Pick<ClubRow, 'name'> | null;
-};
+export default async function AdminEventsPage() {
+  const serviceClient = createAdminServiceClient();
 
-export default async function EventOversightPage() {
-  const supabase = createAdminServiceClient();
+  const [{ data: events }, { data: regs }] = await Promise.all([
+    serviceClient
+      .from('events')
+      .select('*, clubs(name)')
+      .order('start_date', { ascending: false }),
+    serviceClient.from('registrations').select('event_id'),
+  ]);
 
-  const { data: events } = await supabase
-    .from('events')
-    .select('*, clubs(name)')
-    .order('start_date', { ascending: true });
+  const regCounts: Record<string, number> = {};
+  for (const r of regs || []) {
+    regCounts[r.event_id] = (regCounts[r.event_id] || 0) + 1;
+  }
 
-  const eventList = (events || []) as unknown as EventWithClubName[];
+  const eventItems: AdminEventItem[] = (events || []).map((e) => ({
+    id: e.id,
+    title: e.title,
+    club_name: (e.clubs as unknown as { name: string } | null)?.name || 'Campus Club',
+    mode: e.mode,
+    status: e.status,
+    venue: e.venue,
+    capacity: e.capacity,
+    registrations_count: regCounts[e.id] || 0,
+    start_date: e.start_date,
+    end_date: e.end_date,
+  }));
 
-  return (
-    <div className="space-y-10 w-full">
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-          Event{' '}
-          <span className="text-blue-600 underline decoration-blue-200 decoration-wavy underline-offset-8">
-            Oversight
-          </span>
-        </h1>
-        <p className="text-slate-500 text-sm mt-2">
-          Moderate and manage all events hosted across all student clubs.
-        </p>
-      </div>
-
-      <EventsClient initialEvents={eventList} />
-    </div>
-  );
+  return <EventsClient initialEvents={eventItems} />;
 }

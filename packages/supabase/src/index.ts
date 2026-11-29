@@ -11,7 +11,18 @@ export type StudentProfileRow = Tables['student_profiles']['Row'];
 export type CoordinatorProfileRow = Tables['coordinator_profiles']['Row'];
 export type RegistrationRow = Tables['registrations']['Row'];
 export type TransactionRow = Tables['transactions']['Row'];
+export type ClubMembershipRow = Tables['club_memberships']['Row'];
+export type ClubAnnouncementRow = Tables['club_announcements']['Row'];
+export type NotificationRow = Tables['notifications']['Row'];
 export type AdminAuditLogRow = Tables['admin_audit_log']['Row'];
+
+export function slugifyClubName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'club';
+}
 
 export const createClient = (url: string, anonKey: string) => {
   if (!url || !anonKey) {

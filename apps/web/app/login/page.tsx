@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
   let feedbackType = 'info';
 
   if (message === 'pending_approval') {
-    feedbackMessage = 'Your coordinator account is pending approval by the administrator. Please check back later.';
+    feedbackMessage = 'Your coordinator application is pending approval by the administrator. Please check back later.';
     feedbackType = 'warning';
   } else if (message) {
     feedbackMessage = message;
@@ -34,65 +34,49 @@ export default async function LoginPage({ searchParams }: PageProps) {
   const defaultRole = roleParam === 'coordinator' ? 'coordinator' : 'student';
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased flex flex-col justify-between relative selection:bg-blue-100 selection:text-blue-700 overflow-x-hidden">
-      
-      {/* Background Micro Dot Grid Pattern */}
-      <div 
-        className="absolute inset-0 opacity-[0.4] pointer-events-none -z-0"
-        style={{
-          backgroundImage: `radial-gradient(#94a3b8 0.75px, transparent 0.75px)`,
-          backgroundSize: '24px 24px'
-        }}
-      />
-
-      {/* Navbar */}
-      <header className="w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 py-4 flex items-center justify-center">
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased flex flex-col justify-between">
+      <header className="w-full border-b border-slate-200 bg-white sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/30 group-hover:bg-blue-700 transition-colors">
+            <div className="w-8 h-8 rounded-xl bg-sky-700 flex items-center justify-center text-white shadow-sm group-hover:bg-sky-800 transition">
               <Activity className="w-4 h-4 stroke-[2.5]" />
             </div>
-            <span className="text-lg font-extrabold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors">
-              Club<span className="text-blue-600">Pulse</span>
+            <span className="text-lg font-extrabold text-slate-900 tracking-tight">
+              Club<span className="text-sky-700">Pulse</span>
             </span>
           </Link>
+
+          <div className="flex items-center gap-4 text-xs sm:text-sm font-semibold text-slate-600">
+            <Link href="/clubs" className="hover:text-sky-700 transition">
+              Clubs
+            </Link>
+            <Link href="/events" className="hover:text-sky-700 transition">
+              Events
+            </Link>
+          </div>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="flex-1 flex items-center justify-center px-4 py-12 md:py-16">
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
         <LoginForm feedbackMessage={feedbackMessage} feedbackType={feedbackType} defaultRole={defaultRole} />
       </main>
 
-      {/* Footer Bar */}
-      <footer className="w-full bg-blue-50/70 border-t border-slate-200/80 py-4 px-6 md:px-12 relative z-10">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between text-xs text-slate-600 gap-4">
-          
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-6 h-6 rounded-md bg-blue-600 flex items-center justify-center text-white font-bold">
-              <Activity className="w-4 h-4 stroke-[2.5]" />
-            </div>
-            <span className="font-bold text-slate-900 text-sm tracking-tight">
-              Club<span className="text-blue-600">Pulse</span>
-            </span>
-          </Link>
-
-          {/* Links */}
-          <div className="flex items-center gap-6 font-medium text-slate-600">
-            <a href="#" className="hover:text-blue-600 transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-blue-600 transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-blue-600 transition-colors">Contact Support</a>
+      <footer className="w-full bg-white border-t border-slate-200 py-4 px-6 md:px-12">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+          <span>&copy; {new Date().getFullYear()} ClubPulse Campus Platform.</span>
+          <div className="flex items-center gap-5 font-medium">
+            <Link href="/clubs" className="hover:text-sky-700 transition">
+              Clubs Directory
+            </Link>
+            <Link href="/events" className="hover:text-sky-700 transition">
+              Events Hub
+            </Link>
+            <Link href="/get-started" className="hover:text-sky-700 transition">
+              Portals
+            </Link>
           </div>
-
-          {/* Copyright */}
-          <div className="text-slate-500 font-medium">
-            &copy; {new Date().getFullYear()} ClubPulse Inc. All rights reserved.
-          </div>
-
         </div>
       </footer>
-
     </div>
   );
 }

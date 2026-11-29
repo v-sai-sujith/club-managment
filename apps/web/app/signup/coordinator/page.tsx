@@ -3,11 +3,15 @@ import { getCachedClubs } from '../../../lib/queries';
 import { isSupabaseConfigured } from '../../../lib/supabase';
 import { coordinatorSignupAction } from '../../actions/auth';
 import { SubmitButton } from '../../components/SubmitButton';
-import { Activity, ShieldCheck } from 'lucide-react';
+import { Activity, ShieldCheck, AlertCircle, CheckCircle2 } from 'lucide-react';
 
-export const revalidate = 0; // Ensure fresh list of clubs on load
+export const revalidate = 0;
 
-export default async function CoordinatorSignupPage({ searchParams }: { searchParams: Promise<{ error?: string, message?: string }> }) {
+export default async function CoordinatorSignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; message?: string }>;
+}) {
   const configured = isSupabaseConfigured();
   const clubs = await getCachedClubs();
   const params = await searchParams;
@@ -15,161 +19,138 @@ export default async function CoordinatorSignupPage({ searchParams }: { searchPa
   const message = params.message;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased flex flex-col justify-between relative selection:bg-amber-100 selection:text-amber-700 overflow-x-hidden">
-
-      {/* Background Micro Dot Grid Pattern */}
-      <div
-        className="absolute inset-0 opacity-[0.4] pointer-events-none -z-0"
-        style={{
-          backgroundImage: `radial-gradient(#94a3b8 0.75px, transparent 0.75px)`,
-          backgroundSize: '24px 24px'
-        }}
-      />
-
-      {/* Navbar */}
-      <header className="w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 py-4 flex items-center justify-center">
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased flex flex-col justify-between">
+      <header className="w-full border-b border-slate-200 bg-white sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm shadow-blue-500/30 group-hover:bg-blue-700 transition-colors">
+            <div className="w-8 h-8 rounded-xl bg-sky-700 flex items-center justify-center text-white shadow-sm group-hover:bg-sky-800 transition">
               <Activity className="w-4 h-4 stroke-[2.5]" />
             </div>
-            <span className="text-lg font-extrabold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors">
-              Club<span className="text-blue-600">Pulse</span>
+            <span className="text-lg font-extrabold text-slate-900 tracking-tight">
+              Club<span className="text-sky-700">Pulse</span>
             </span>
+          </Link>
+          <Link href="/login?role=coordinator" className="text-xs sm:text-sm font-semibold text-sky-700 hover:underline">
+            Coordinator Sign In
           </Link>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="flex-1 flex items-center justify-center px-4 py-12 md:py-16 relative z-10">
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-lg mx-auto">
-
-          {/* Card */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/60 p-8 sm:p-10 text-left backdrop-blur-md">
-
-            {/* Header */}
-            <div className="text-center mb-8">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 bg-amber-50 text-amber-700 border border-amber-200/60">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/50 p-8 sm:p-10 text-left">
+            <div className="text-center mb-7">
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 bg-sky-50 text-sky-700 border border-sky-200">
                 Coordinator Portal
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Coordinator Registration
+                Coordinator Application
               </h1>
-              <p className="text-slate-500 text-sm mt-2 font-normal">
-                Submit your application to manage a student club.
+              <p className="text-slate-500 text-sm mt-1.5">
+                Apply to manage a student club, publish events, and oversee budgets.
               </p>
             </div>
 
-            {/* Missing Env Warning */}
             {!configured && !error && (
-              <div className="mb-6 p-4 rounded-xl text-xs sm:text-sm bg-amber-50 text-amber-800 border border-amber-200 flex items-start gap-2">
-                <span className="shrink-0 mt-0.5">⚠</span>
+              <div className="mb-5 p-3.5 rounded-xl text-xs sm:text-sm bg-amber-50 text-amber-800 border border-amber-200 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
-                  Backend not connected: add your Supabase credentials to <code>.env</code> in the project root and
-                  restart the server before submitting an application.
+                  Backend not connected: add your Supabase credentials to <code>.env</code> and restart the server.
                 </span>
               </div>
             )}
 
-            {/* Error Alert */}
             {error && (
-              <div className="mb-6 p-4 rounded-xl text-xs sm:text-sm bg-rose-50 text-rose-800 border border-rose-200 flex items-start gap-2">
-                <span className="shrink-0 mt-0.5">⚠</span>
+              <div className="mb-5 p-3.5 rounded-xl text-xs sm:text-sm bg-red-50 text-red-700 border border-red-200 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
-            {/* Success Message */}
             {message && (
-              <div className="mb-6 p-4 rounded-xl text-xs sm:text-sm bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-start gap-2">
-                <span className="shrink-0 mt-0.5">✓</span>
+              <div className="mb-5 p-3.5 rounded-xl text-xs sm:text-sm bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{message}</span>
               </div>
             )}
 
-            {/* Form */}
-            <form action={coordinatorSignupAction} className="space-y-5">
-
-              {/* Name + Phone */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <form action={coordinatorSignupAction} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Full Name
                   </label>
                   <input
                     type="text"
                     name="name"
                     required
-                    className="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
                     placeholder="Jane Smith"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Phone Number
                   </label>
                   <input
                     type="tel"
                     name="phone"
                     required
-                    className="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
                     placeholder="+91 98765 43210"
                   />
                 </div>
               </div>
 
-              {/* Email */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                   University Email
                 </label>
                 <input
                   type="email"
                   name="email"
                   required
-                  className="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
-                  placeholder="jane.smith@university.edu"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
+                  placeholder="coordinator@university.edu"
                 />
               </div>
 
-              {/* Password */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                   Password
                 </label>
                 <input
                   type="password"
                   name="password"
                   required
-                  className="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
-                  placeholder="Min 6 characters"
+                  minLength={6}
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
+                  placeholder="Minimum 6 characters"
                 />
               </div>
 
-              {/* College */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                   College Name
                 </label>
                 <input
                   type="text"
                   name="college"
                   required
-                  className="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
-                  placeholder="University School of Engineering"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
+                  placeholder="School of Engineering"
                 />
               </div>
 
-              {/* Club + Role */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Select Club
                   </label>
                   <select
                     name="clubId"
                     required
-                    className="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
                   >
                     <option value="">Choose a club</option>
                     {clubs.map((club) => (
@@ -181,13 +162,13 @@ export default async function CoordinatorSignupPage({ searchParams }: { searchPa
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Occupation / Role
                   </label>
                   <select
                     name="occupation"
                     required
-                    className="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
                   >
                     <option value="member">Member</option>
                     <option value="president">President</option>
@@ -197,87 +178,58 @@ export default async function CoordinatorSignupPage({ searchParams }: { searchPa
                 </div>
               </div>
 
-              {/* Profile Photo + Proof */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Profile Photo (JPG/PNG/WEBP)
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Profile Photo (Image)
                   </label>
                   <input
                     type="file"
                     name="photo"
                     accept="image/jpeg,image/png,image/webp"
                     required
-                    className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 transition-all"
+                    className="w-full text-xs text-slate-500 file:mr-2.5 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Proof of Occupation (Image/PDF)
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Proof Document (Image/PDF)
                   </label>
                   <input
                     type="file"
                     name="proof"
                     accept="image/jpeg,image/png,image/webp,application/pdf"
                     required
-                    className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 transition-all"
+                    className="w-full text-xs text-slate-500 file:mr-2.5 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 transition"
                   />
                 </div>
               </div>
 
-              {/* Submit */}
               <SubmitButton
-                idleText="Submit Application"
+                idleText="Submit Coordinator Application"
                 pendingText="Submitting Application..."
-                className="w-full mt-2 py-3.5 bg-[#031535] text-white rounded-xl font-bold text-sm sm:text-base hover:bg-slate-900 active:scale-[0.99] transition-all shadow-lg shadow-slate-900/10"
+                className="w-full mt-2 py-3 bg-sky-700 hover:bg-sky-800 text-white rounded-xl font-bold text-sm transition shadow-sm"
               />
             </form>
 
-            {/* Sign In Link */}
-            <div className="mt-8 pt-6 border-t border-slate-100 text-center text-xs sm:text-sm text-slate-600">
-              Already have a profile?{' '}
-              <Link href="/login?role=coordinator" className="text-blue-600 font-bold hover:text-blue-700 hover:underline ml-1">
+            <div className="mt-6 pt-5 border-t border-slate-100 text-center text-xs sm:text-sm text-slate-600">
+              Already approved?{' '}
+              <Link href="/login?role=coordinator" className="text-sky-700 font-bold hover:underline ml-1">
                 Sign In
               </Link>
             </div>
           </div>
 
-          {/* Security Notice */}
-          <div className="mt-8 text-center flex flex-col items-center">
-            <div className="w-8 h-8 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80 flex items-center justify-center mb-2">
-              <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
-            </div>
-            <p className="text-[11px] sm:text-xs text-slate-500 font-medium max-w-xs leading-relaxed">
-              Your application data is reviewed securely by our administration team.
-            </p>
+          <div className="mt-6 text-center flex items-center justify-center gap-2 text-xs text-slate-500 font-medium">
+            <ShieldCheck className="w-4 h-4 text-sky-700" />
+            <span>Applications are reviewed by the campus administrator before portal activation.</span>
           </div>
         </div>
       </main>
 
-      {/* Footer Bar */}
-      <footer className="w-full bg-blue-50/70 border-t border-slate-200/80 py-4 px-6 md:px-12 relative z-10">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between text-xs text-slate-600 gap-4">
-
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-6 h-6 rounded-md bg-blue-600 flex items-center justify-center text-white font-bold">
-              <Activity className="w-4 h-4 stroke-[2.5]" />
-            </div>
-            <span className="font-bold text-slate-900 text-sm tracking-tight">
-              Club<span className="text-blue-600">Pulse</span>
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-6 font-medium text-slate-600">
-            <a href="#" className="hover:text-blue-600 transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-blue-600 transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-blue-600 transition-colors">Contact Support</a>
-          </div>
-
-          <div className="text-slate-500 font-medium">
-            &copy; {new Date().getFullYear()} ClubPulse Inc. All rights reserved.
-          </div>
-        </div>
+      <footer className="w-full bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500">
+        &copy; {new Date().getFullYear()} ClubPulse Campus Platform
       </footer>
     </div>
   );

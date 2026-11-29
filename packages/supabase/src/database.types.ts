@@ -37,6 +37,11 @@ export type Database = {
           college: string;
           year: number;
           phone: string;
+          usn: string | null;
+          branch: string | null;
+          semester: number | null;
+          avatar_url: string | null;
+          tags: string[];
         };
         Insert: {
           user_id: string;
@@ -44,6 +49,11 @@ export type Database = {
           college: string;
           year: number;
           phone: string;
+          usn?: string | null;
+          branch?: string | null;
+          semester?: number | null;
+          avatar_url?: string | null;
+          tags?: string[];
         };
         Update: {
           user_id?: string;
@@ -51,6 +61,11 @@ export type Database = {
           college?: string;
           year?: number;
           phone?: string;
+          usn?: string | null;
+          branch?: string | null;
+          semester?: number | null;
+          avatar_url?: string | null;
+          tags?: string[];
         };
         Relationships: [
           {
@@ -66,23 +81,35 @@ export type Database = {
         Row: {
           id: string;
           name: string;
+          slug: string | null;
+          category: string;
           description: string;
           logo_url: string;
           eligibility_criteria: string;
+          is_archived: boolean;
+          created_at: string;
         };
         Insert: {
           id?: string;
           name: string;
+          slug?: string | null;
+          category?: string;
           description: string;
           logo_url: string;
           eligibility_criteria: string;
+          is_archived?: boolean;
+          created_at?: string;
         };
         Update: {
           id?: string;
           name?: string;
+          slug?: string | null;
+          category?: string;
           description?: string;
           logo_url?: string;
           eligibility_criteria?: string;
+          is_archived?: boolean;
+          created_at?: string;
         };
         Relationships: [];
       };
@@ -97,6 +124,8 @@ export type Database = {
           occupation: 'president' | 'vice_president' | 'treasurer' | 'member';
           proof_of_occupation_url: string;
           status: 'pending' | 'approved' | 'rejected';
+          review_notes: string | null;
+          reviewed_at: string | null;
         };
         Insert: {
           user_id: string;
@@ -108,6 +137,8 @@ export type Database = {
           occupation: 'president' | 'vice_president' | 'treasurer' | 'member';
           proof_of_occupation_url: string;
           status?: 'pending' | 'approved' | 'rejected';
+          review_notes?: string | null;
+          reviewed_at?: string | null;
         };
         Update: {
           user_id?: string;
@@ -119,6 +150,8 @@ export type Database = {
           occupation?: 'president' | 'vice_president' | 'treasurer' | 'member';
           proof_of_occupation_url?: string;
           status?: 'pending' | 'approved' | 'rejected';
+          review_notes?: string | null;
+          reviewed_at?: string | null;
         };
         Relationships: [
           {
@@ -153,6 +186,10 @@ export type Database = {
           highlights_text: string | null;
           photo_urls: string[];
           created_by: string;
+          capacity: number | null;
+          venue: string | null;
+          agenda: string | null;
+          registration_fee: number;
         };
         Insert: {
           id?: string;
@@ -169,6 +206,10 @@ export type Database = {
           highlights_text?: string | null;
           photo_urls?: string[];
           created_by: string;
+          capacity?: number | null;
+          venue?: string | null;
+          agenda?: string | null;
+          registration_fee?: number;
         };
         Update: {
           id?: string;
@@ -185,6 +226,10 @@ export type Database = {
           highlights_text?: string | null;
           photo_urls?: string[];
           created_by?: string;
+          capacity?: number | null;
+          venue?: string | null;
+          agenda?: string | null;
+          registration_fee?: number;
         };
         Relationships: [
           {
@@ -209,18 +254,30 @@ export type Database = {
           event_id: string;
           student_user_id: string;
           registered_at: string;
+          ticket_code: string | null;
+          attended: boolean;
+          checked_in_at: string | null;
+          checked_in_by: string | null;
         };
         Insert: {
           id?: string;
           event_id: string;
           student_user_id: string;
           registered_at?: string;
+          ticket_code?: string | null;
+          attended?: boolean;
+          checked_in_at?: string | null;
+          checked_in_by?: string | null;
         };
         Update: {
           id?: string;
           event_id?: string;
           student_user_id?: string;
           registered_at?: string;
+          ticket_code?: string | null;
+          attended?: boolean;
+          checked_in_at?: string | null;
+          checked_in_by?: string | null;
         };
         Relationships: [
           {
@@ -248,6 +305,9 @@ export type Database = {
           description: string;
           date: string;
           created_by: string;
+          category: string;
+          receipt_url: string | null;
+          notes: string | null;
         };
         Insert: {
           id?: string;
@@ -257,6 +317,9 @@ export type Database = {
           description: string;
           date?: string;
           created_by: string;
+          category?: string;
+          receipt_url?: string | null;
+          notes?: string | null;
         };
         Update: {
           id?: string;
@@ -266,6 +329,9 @@ export type Database = {
           description?: string;
           date?: string;
           created_by?: string;
+          category?: string;
+          receipt_url?: string | null;
+          notes?: string | null;
         };
         Relationships: [
           {
@@ -281,6 +347,140 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'coordinator_profiles';
             referencedColumns: ['user_id'];
+          }
+        ];
+      };
+      club_memberships: {
+        Row: {
+          id: string;
+          club_id: string;
+          student_user_id: string;
+          role: 'member' | 'lead' | 'volunteer' | 'core';
+          status: 'pending' | 'approved' | 'rejected';
+          note: string | null;
+          joined_at: string;
+          reviewed_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          student_user_id: string;
+          role?: 'member' | 'lead' | 'volunteer' | 'core';
+          status?: 'pending' | 'approved' | 'rejected';
+          note?: string | null;
+          joined_at?: string;
+          reviewed_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          student_user_id?: string;
+          role?: 'member' | 'lead' | 'volunteer' | 'core';
+          status?: 'pending' | 'approved' | 'rejected';
+          note?: string | null;
+          joined_at?: string;
+          reviewed_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'club_memberships_club_id_fkey';
+            columns: ['club_id'];
+            isOneToOne: false;
+            referencedRelation: 'clubs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'club_memberships_student_user_id_fkey';
+            columns: ['student_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'student_profiles';
+            referencedColumns: ['user_id'];
+          }
+        ];
+      };
+      club_announcements: {
+        Row: {
+          id: string;
+          club_id: string;
+          author_id: string;
+          title: string;
+          content: string;
+          priority: 'normal' | 'important' | 'urgent';
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          club_id: string;
+          author_id: string;
+          title: string;
+          content: string;
+          priority?: 'normal' | 'important' | 'urgent';
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          club_id?: string;
+          author_id?: string;
+          title?: string;
+          content?: string;
+          priority?: 'normal' | 'important' | 'urgent';
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'club_announcements_club_id_fkey';
+            columns: ['club_id'];
+            isOneToOne: false;
+            referencedRelation: 'clubs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'club_announcements_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'coordinator_profiles';
+            referencedColumns: ['user_id'];
+          }
+        ];
+      };
+      notifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          message: string;
+          type: 'info' | 'success' | 'warning';
+          link: string | null;
+          is_read: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          title: string;
+          message: string;
+          type?: 'info' | 'success' | 'warning';
+          link?: string | null;
+          is_read?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          title?: string;
+          message?: string;
+          type?: 'info' | 'success' | 'warning';
+          link?: string | null;
+          is_read?: boolean;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
           }
         ];
       };

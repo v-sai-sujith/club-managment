@@ -1,203 +1,243 @@
-"use client";
+'use client';
 
-import { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { deleteUserAction } from '../../../actions/admin';
-import { Mail, School, Calendar, Phone, Clock, X } from 'lucide-react';
+import Link from 'next/link';
+import { EmptyState } from '@repo/ui/empty-state';
+import { exportToCsv } from '@repo/ui/export-utils';
+import { useToast } from '@repo/ui/toast';
+import { deleteUserGovAction, updateStudentTagsAction } from '../../../actions/governance';
+import { Download, GraduationCap, Plus, Search, Tag, Trash2, X } from 'lucide-react';
 
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return '';
-  const datePart = (dateStr.includes('T') ? dateStr.split('T')[0] : dateStr) || '';
-  const parts = datePart.split('-');
-  if (parts.length !== 3) return dateStr;
-  const year = parts[0] || '';
-  const month = parts[1] || '';
-  const day = parts[2] || '';
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return `${months[parseInt(month, 10) - 1]} ${parseInt(day, 10)}, ${year}`;
-};
-
-export interface Student {
+export interface AdminStudentItem {
   user_id: string;
   name: string;
   college: string;
   year: number;
   phone: string;
-  created_at?: string;
-  profiles?: {
-    email: string;
-    created_at?: string;
-  } | null;
+  usn: string | null;
+  branch: string | null;
+  semester: number | null;
+  tags: string[];
+  email: string;
+  role: 'student' | 'coordinator' | 'admin';
+  created_at: string;
 }
 
-interface StudentsClientProps {
-  initialStudents: Student[];
-  query: string;
-}
-
-export default function StudentsClient({ initialStudents, query }: StudentsClientProps) {
+export function StudentsClient({ initialStudents }: { initialStudents: AdminStudentItem[] }) {
   const router = useRouter();
-  const [activeStudent, setActiveStudent] = useState<Student | null>(null);
+  const { success: showSuccess, error: showError } = useToast();
 
-  const handleDelete = async (userId: string) => {
-    if (confirm('Are you sure you want to delete this student profile?')) {
-      const res = await deleteUserAction(userId);
-      if (res && 'error' in res && res.error) {
-        alert(res.error);
-      } else {
-        router.refresh();
-      }
+  const [search, setSearch] = useState('');
+  const [tagDrafts, setTagDrafts] = useState<Record<string, string>>({});
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return initialStudents.filter((s) => {
+      if (!q) return true;
+      return `${s.name} ${s.email} ${s.usn || ''} ${s.branch || ''} ${s.college} ${s.tags.join(' ')}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [initialStudents, search]);
+
+  const handleAddTag = async (student: AdminStudentItem) => {
+    const newTag = (tagDrafts[student.user_id] || '').trim();
+    if (!newTag) return;
+    setBusyId(student.user_id);
+    const res = await updateStudentTagsAction(student.user_id, [...student.tags, newTag]);
+    setBusyId(null);
+    if (res?.error) {
+      showError(res.error);
+    } else {
+      showSuccess(`Added tag "${newTag}" to ${student.name}.`);
+      setTagDrafts((p) => ({ ...p, [student.user_id]: '' }));
+      router.refresh();
     }
   };
 
-  const filteredStudents = initialStudents.filter((student) => {
-    if (!query) return true;
-    const q = query.toLowerCase();
-    const nameMatch = student.name?.toLowerCase().includes(q);
-    const emailMatch = student.profiles?.email?.toLowerCase().includes(q);
-    const collegeMatch = student.college?.toLowerCase().includes(q);
-    return Boolean(nameMatch || emailMatch || collegeMatch);
-  });
+  const handleRemoveTag = async (student: AdminStudentItem, tagToRemove: string) => {
+    setBusyId(student.user_id);
+    const res = await updateStudentTagsAction(
+      student.user_id,
+      student.tags.filter((t) => t !== tagToRemove)
+    );
+    setBusyId(null);
+    if (res?.error) showError(res.error);
+    else {
+      showSuccess('Tag removed.');
+      router.refresh();
+    }
+  };
 
-  const joinedDate = activeStudent?.profiles?.created_at || activeStudent?.created_at;
+  const handleDelete = async (student: AdminStudentItem) => {
+    setBusyId(student.user_id);
+    const res = await deleteUserGovAction(student.user_id);
+    setBusyId(null);
+    if (res?.error) showError(res.error);
+    else {
+      showSuccess(`Deleted student account ${student.name}.`);
+      router.refresh();
+    }
+  };
+
+  const handleExport = () => {
+    const headers = ['Name', 'USN', 'Email', 'College', 'Branch', 'Year', 'Phone', 'Tags'];
+    const rows = filtered.map((s) => [
+      s.name,
+      s.usn || '',
+      s.email,
+      s.college,
+      s.branch || '',
+      s.year,
+      s.phone,
+      s.tags.join('; '),
+    ]);
+    exportToCsv('students-directory.csv', headers, rows);
+    showSuccess('Student directory exported.');
+  };
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel rounded-2xl overflow-hidden">
-        {filteredStudents.length === 0 ? (
-          <div className="text-center py-20 text-slate-500 text-sm space-y-2">
-            <span className="text-3xl block">👥</span>
-            <p>No student profiles found matching your search.</p>
-          </div>
-        ) : (
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Student Directory</h1>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Inspect student profiles, assign recognition tags, or manage accounts.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href="/users/tags"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition"
+          >
+            <Tag className="w-3.5 h-3.5 text-sky-700" />
+            Tags &amp; Roles Hub
+          </Link>
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={filtered.length === 0}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition disabled:opacity-50"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div className="relative max-w-md">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search name, USN, email, branch, or tag..."
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3.5 py-2 text-sm text-slate-900 focus:bg-white focus:border-sky-600 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={<GraduationCap className="w-6 h-6 text-sky-700" />}
+          title="No matching student profiles"
+          description="Registered students appear here with USN, department, and recognition tags."
+        />
+      ) : (
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/50 text-slate-500 font-bold uppercase tracking-wider">
-                  <th className="p-4">Name</th>
-                  <th className="p-4">Email</th>
-                  <th className="p-4">College</th>
-                  <th className="p-4">Academic Year</th>
-                  <th className="p-4">Phone</th>
-                  <th className="p-4 text-right">Actions</th>
+                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <th className="py-3.5 px-5">Student</th>
+                  <th className="py-3.5 px-5">College &amp; Branch</th>
+                  <th className="py-3.5 px-5">Tags</th>
+                  <th className="py-3.5 px-5 text-right">Remove</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredStudents.map((student) => (
-                  <tr key={student.user_id} className="hover:bg-slate-50/50 transition">
-                    <td className="p-4 font-bold text-slate-800">{student.name}</td>
-                    <td className="p-4 text-slate-700">{student.profiles?.email}</td>
-                    <td className="p-4 text-slate-600">{student.college}</td>
-                    <td className="p-4">
-                      <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-slate-700 font-semibold">
-                        Year {student.year}
-                      </span>
+                {filtered.map((s) => (
+                  <tr key={s.user_id} className="hover:bg-slate-50/70 transition align-top">
+                    <td className="py-3.5 px-5">
+                      <div className="font-bold text-slate-900">{s.name}</div>
+                      <div className="text-xs text-slate-500">{s.email}</div>
+                      {s.usn && (
+                        <div className="font-mono text-[11px] font-semibold text-sky-700 mt-0.5">{s.usn}</div>
+                      )}
                     </td>
-                    <td className="p-4 text-slate-600">{student.phone}</td>
-                    <td className="p-4 text-right flex items-center justify-end gap-2 h-full py-3">
+                    <td className="py-3.5 px-5 text-xs text-slate-600">
+                      <div className="font-semibold text-slate-800">{s.college}</div>
+                      <div>
+                        Year {s.year}
+                        {s.branch ? ` • ${s.branch}` : ''}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-5">
+                      <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                        {s.tags.map((t) => (
+                          <span
+                            key={t}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-semibold"
+                          >
+                            {t}
+                            <button
+                              type="button"
+                              disabled={busyId === s.user_id}
+                              onClick={() => handleRemoveTag(s, t)}
+                              className="hover:text-red-600"
+                              aria-label={`Remove ${t}`}
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-1.5 max-w-xs">
+                        <input
+                          type="text"
+                          value={tagDrafts[s.user_id] || ''}
+                          onChange={(e) =>
+                            setTagDrafts((p) => ({ ...p, [s.user_id]: e.target.value }))
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              void handleAddTag(s);
+                            }
+                          }}
+                          placeholder="Add tag..."
+                          className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-sky-600 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          disabled={busyId === s.user_id}
+                          onClick={() => handleAddTag(s)}
+                          className="p-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white transition disabled:opacity-50"
+                          aria-label="Add tag"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-5 text-right">
                       <button
                         type="button"
-                        onClick={() => setActiveStudent(student)}
-                        className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 rounded-xl font-semibold transition"
+                        disabled={busyId === s.user_id}
+                        onClick={() => handleDelete(s)}
+                        className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 transition disabled:opacity-50"
+                        aria-label={`Delete ${s.name}`}
                       >
-                        View Brief
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(student.user_id)}
-                        className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-semibold transition"
-                      >
-                        Delete
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-      </div>
-
-      {/* Brief Profile Modal Overlay */}
-      {activeStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm transition-opacity">
-          <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden relative transform scale-100 transition-all">
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white relative">
-              <button
-                type="button"
-                onClick={() => setActiveStudent(null)}
-                className="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-1.5 rounded-full transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <div className="flex items-center gap-3 mt-2">
-                <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-xl shrink-0 font-bold uppercase">
-                  {activeStudent.name?.[0] || '?'}
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold truncate max-w-[250px]">{activeStudent.name}</h3>
-                  <span className="text-xs text-blue-100 font-semibold px-2 py-0.5 bg-white/10 rounded-full">
-                    Student Profile Brief
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-6 space-y-4 text-slate-700">
-              <div className="flex items-center gap-3 text-xs border-b border-slate-100 pb-3">
-                <Mail className="w-4 h-4 text-blue-500 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] text-slate-400 font-semibold uppercase">Email Address</span>
-                  <span className="font-medium text-slate-700 truncate block">
-                    {activeStudent.profiles?.email || 'N/A'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 text-xs border-b border-slate-100 pb-3">
-                <School className="w-4 h-4 text-blue-500 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] text-slate-400 font-semibold uppercase">College</span>
-                  <span className="font-medium text-slate-700 truncate block">{activeStudent.college || 'N/A'}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 text-xs border-b border-slate-100 pb-3">
-                <Calendar className="w-4 h-4 text-blue-500 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] text-slate-400 font-semibold uppercase">Academic Year</span>
-                  <span className="font-medium text-slate-700 block">Year {activeStudent.year}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 text-xs border-b border-slate-100 pb-3">
-                <Phone className="w-4 h-4 text-blue-500 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] text-slate-400 font-semibold uppercase">Phone Number</span>
-                  <span className="font-medium text-slate-700 block">{activeStudent.phone || 'N/A'}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 text-xs pb-1">
-                <Clock className="w-4 h-4 text-blue-500 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] text-slate-400 font-semibold uppercase">Joined Date</span>
-                  <span className="font-medium text-slate-700 block">
-                    {joinedDate ? formatDate(joinedDate) : 'N/A'}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setActiveStudent(null)}
-                className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold transition"
-              >
-                Close
-              </button>
-            </div>
           </div>
         </div>
       )}

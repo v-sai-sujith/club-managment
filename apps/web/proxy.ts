@@ -37,22 +37,17 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // Refresh session if expired
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   const nextUrl = request.nextUrl.pathname;
 
-  // Protect student portal
-  if (nextUrl.startsWith('/student')) {
-    if (!user) {
-      return NextResponse.redirect(new URL('/login', request.url));
-    }
-  }
-
-  // Protect coordinator portal
-  if (nextUrl.startsWith('/coordinator')) {
+  if (
+    nextUrl.startsWith('/student') ||
+    nextUrl.startsWith('/coordinator') ||
+    nextUrl.startsWith('/dashboard')
+  ) {
     if (!user) {
       return NextResponse.redirect(new URL('/login', request.url));
     }
@@ -62,5 +57,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/student/:path*', '/coordinator/:path*'],
+  matcher: ['/student/:path*', '/coordinator/:path*', '/dashboard/:path*'],
 };

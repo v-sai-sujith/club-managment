@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { ToastProvider } from "@repo/ui/toast";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -23,9 +24,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {children}
+    <html lang="en" className="light">
+      <body className={`${geistSans.variable} ${geistMono.variable} bg-white text-slate-900`}>
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

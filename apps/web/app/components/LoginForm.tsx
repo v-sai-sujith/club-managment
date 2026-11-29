@@ -2,13 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { 
-  Lock, 
-  Eye, 
-  EyeOff, 
-  ShieldCheck, 
-  AlertCircle
-} from 'lucide-react';
+import { Lock, Eye, EyeOff, ShieldCheck, AlertCircle, User, Building2 } from 'lucide-react';
 import { loginAction } from '../actions/auth';
 import { SubmitButton } from './SubmitButton';
 
@@ -19,134 +13,132 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ feedbackMessage, feedbackType, defaultRole = 'student' }: LoginFormProps) {
-  const isStudent = defaultRole === 'student';
+  const [role, setRole] = useState<'student' | 'coordinator'>(defaultRole);
+  const isStudent = role === 'student';
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
 
   return (
     <div className="w-full max-w-md mx-auto relative z-10">
-      {/* Central Login Card */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/60 p-8 sm:p-10 text-left backdrop-blur-md">
-        
-        {/* Title & Subtitle */}
-        <div className="text-center mb-8">
-          <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 ${
-            isStudent ? 'bg-blue-50 text-blue-700 border border-blue-200/60' : 'bg-amber-50 text-amber-700 border border-amber-200/60'
-          }`}>
-            {isStudent ? 'Student Portal' : 'Coordinator Portal'}
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Welcome Back
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/50 p-7 sm:p-9 text-left">
+        {/* Role Switcher */}
+        <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 mb-6">
+          <button
+            type="button"
+            onClick={() => setRole('student')}
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition ${
+              isStudent
+                ? 'bg-white text-sky-700 shadow-sm border border-slate-200/80'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <User className="w-3.5 h-3.5" />
+            Student
+          </button>
+          <button
+            type="button"
+            onClick={() => setRole('coordinator')}
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition ${
+              !isStudent
+                ? 'bg-white text-sky-700 shadow-sm border border-slate-200/80'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Building2 className="w-3.5 h-3.5" />
+            Coordinator
+          </button>
+        </div>
+
+        <div className="text-center mb-6">
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+            {isStudent ? 'Student Sign In' : 'Coordinator Sign In'}
           </h1>
-          <p className="text-slate-500 text-sm mt-2 font-normal">
-            {isStudent ? 'Sign in to access your student portal & club activities.' : 'Sign in to manage your club & host events.'}
+          <p className="text-slate-500 text-sm mt-1.5">
+            {isStudent
+              ? 'Access your event passes, club memberships, and certificates.'
+              : 'Manage your club events, check-ins, members, and ledger.'}
           </p>
         </div>
 
-        {/* Feedback Alert if any */}
         {feedbackMessage && (
-          <div className={`p-4 rounded-xl text-xs sm:text-sm mb-6 flex items-start gap-3 ${
-            feedbackType === 'warning' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 
-            feedbackType === 'error' ? 'bg-rose-50 text-rose-800 border border-rose-200' :
-            'bg-blue-50 text-blue-800 border border-blue-200'
-          }`}>
-            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+          <div
+            className={`p-3.5 rounded-xl text-xs sm:text-sm mb-5 flex items-start gap-2.5 ${
+              feedbackType === 'warning'
+                ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                : feedbackType === 'error'
+                  ? 'bg-red-50 text-red-700 border border-red-200'
+                  : 'bg-sky-50 text-sky-800 border border-sky-200'
+            }`}
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{feedbackMessage}</span>
           </div>
         )}
 
-        {/* Form submitting to server action */}
-        <form action={loginAction} className="space-y-5">
-          <input type="hidden" name="role" value={defaultRole} />
-          {/* Email Address */}
+        <form action={loginAction} className="space-y-4">
+          <input type="hidden" name="role" value={role} />
+
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+            <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Email Address
             </label>
             <input
+              id="email"
               type="email"
               name="email"
               required
               placeholder="name@university.edu"
-              className="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
             />
           </div>
 
-          {/* Password */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Password
-              </label>
-              <a href="#" className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline">
-                Forgot password?
-              </a>
-            </div>
+            <label htmlFor="password" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Password
+            </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                 <Lock className="w-4 h-4" />
               </div>
               <input
+                id="password"
                 type={showPassword ? 'text' : 'password'}
                 name="password"
                 required
                 placeholder="••••••••"
-                className="w-full bg-slate-50/70 border border-slate-200 rounded-xl pl-11 pr-11 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 transition"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
-          {/* Checkbox */}
-          <div className="flex items-center gap-2 pt-1">
-            <input
-              type="checkbox"
-              id="remember"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-              className="w-4 h-4 rounded-md border-slate-300 text-blue-600 focus:ring-blue-500"
-            />
-            <label htmlFor="remember" className="text-xs sm:text-sm font-medium text-slate-600 select-none cursor-pointer">
-              Remember this device
-            </label>
-          </div>
-
-          {/* Submit Button */}
           <SubmitButton
-            idleText="Log In to Dashboard"
+            idleText={isStudent ? 'Sign In to Student Portal' : 'Sign In to Coordinator Portal'}
             pendingText="Signing In..."
-            className="w-full py-3.5 bg-[#031535] text-white rounded-xl font-bold text-sm sm:text-base hover:bg-slate-900 active:scale-[0.99] transition-all shadow-lg shadow-slate-900/10"
+            className="w-full py-3 bg-sky-700 hover:bg-sky-800 text-white rounded-xl font-bold text-sm transition shadow-sm"
           />
         </form>
 
-        {/* Divider & Register Link */}
-        <div className="mt-8 pt-6 border-t border-slate-100 text-center text-xs sm:text-sm text-slate-600">
-          New here?{' '}
-          <Link 
-            href={isStudent ? '/signup/student' : '/signup/coordinator'} 
-            className="text-blue-600 font-bold hover:text-blue-700 hover:underline ml-1"
+        <div className="mt-6 pt-5 border-t border-slate-100 text-center text-xs sm:text-sm text-slate-600">
+          Don&apos;t have an account yet?{' '}
+          <Link
+            href={isStudent ? '/signup/student' : '/signup/coordinator'}
+            className="text-sky-700 font-bold hover:text-sky-800 hover:underline ml-1"
           >
-            Register your account
+            {isStudent ? 'Create Student Profile' : 'Apply as Coordinator'}
           </Link>
         </div>
-
       </div>
 
-      {/* Security Protection Notice below card */}
-      <div className="mt-8 text-center flex flex-col items-center">
-        <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-900 border border-blue-200/80 flex items-center justify-center mb-2">
-          <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
-        </div>
-        <p className="text-[11px] sm:text-xs text-slate-500 font-medium max-w-xs leading-relaxed">
-          Secure enterprise-grade encryption protecting your academic records and research data.
-        </p>
+      <div className="mt-6 text-center flex items-center justify-center gap-2 text-xs text-slate-500 font-medium">
+        <ShieldCheck className="w-4 h-4 text-sky-700" />
+        <span>Protected by Supabase row-level authentication</span>
       </div>
     </div>
   );

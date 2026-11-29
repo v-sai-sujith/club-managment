@@ -1,76 +1,81 @@
+import { ShieldCheck, Lock, AlertCircle, Activity } from 'lucide-react';
 import { adminLoginAction } from '../actions/admin';
-import { isSupabaseConfigured } from '../../lib/supabase';
 
-interface PageProps {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+interface AdminLoginPageProps {
+  searchParams: Promise<{ error?: string }>;
 }
 
-export default async function AdminLoginPage({ searchParams }: PageProps) {
+export default async function AdminLoginPage({ searchParams }: AdminLoginPageProps) {
   const params = await searchParams;
-  const error = params.error as string | undefined;
-
-  let feedback = '';
-  if (error === 'not_authorized') {
-    feedback = 'You do not have administrative access. Logged out.';
-  } else if (error) {
-    feedback = error;
-  } else if (!isSupabaseConfigured()) {
-    feedback =
-      'Backend not connected: add your Supabase credentials to .env in the project root and restart the server to sign in.';
-  }
+  const error = params.error;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6 relative overflow-hidden">
-      {/* Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[128px] -z-10 pointer-events-none" />
-
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
-            CampusClub Admin
-          </h1>
-          <p className="text-slate-400 text-sm mt-2">Sign in with administrator credentials</p>
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-md space-y-6">
+        <div className="text-center space-y-3">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-700 text-white shadow-md">
+            <Activity className="w-7 h-7" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+              ClubPulse Admin Console
+            </h1>
+            <p className="text-sm text-slate-500 mt-1">
+              Authorized administrative oversight &amp; platform governance.
+            </p>
+          </div>
         </div>
 
-        <div className="glass-panel p-8 rounded-3xl border border-white/10 shadow-xl">
-          {feedback && (
-            <div className="p-4 rounded-xl text-sm mb-6 bg-red-500/10 text-red-400 border border-red-500/20">
-              {feedback}
+        <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-lg shadow-slate-200/50 space-y-5">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Protected Governance Portal
+          </div>
+
+          {error && (
+            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
             </div>
           )}
 
-          <form action={adminLoginAction} className="space-y-5">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+          <form action={adminLoginAction} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-slate-600">
                 Admin Email
               </label>
               <input
                 type="email"
+                id="email"
                 name="email"
                 required
-                className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition text-slate-100 placeholder:text-slate-600"
-                placeholder="admin@university.edu"
+                placeholder="admin@campus.edu"
+                className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-slate-600">
                 Password
               </label>
-              <input
-                type="password"
-                name="password"
-                required
-                className="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition text-slate-100 placeholder:text-slate-600"
-                placeholder="••••••••"
-              />
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  required
+                  placeholder="••••••••"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/20 focus:border-sky-600 transition"
+                />
+              </div>
             </div>
 
             <button
               type="submit"
-              className="w-full py-3.5 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-xl font-semibold text-sm hover:opacity-95 transition shadow-lg shadow-blue-500/10"
+              className="w-full py-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm transition shadow-sm"
             >
-              Sign In
+              Sign In to Admin Console
             </button>
           </form>
         </div>
