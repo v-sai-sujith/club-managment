@@ -31,7 +31,17 @@ interface ClubsClientProps {
   coordCounts: Record<string, number>;
 }
 
-const DEFAULT_CATEGORIES = ['Technical', 'Cultural', 'Sports', 'Arts & Media', 'Social Impact', 'General'];
+const DEFAULT_CATEGORIES = [
+  'Sports',
+  'Technical / Coding',
+  'Entrepreneurship & Innovation',
+  'Arts & Culture',
+  'Technical',
+  'Cultural',
+  'Arts & Media',
+  'Social Impact',
+  'General',
+];
 
 export function ClubsClient({ initialClubs, eventCounts, coordCounts }: ClubsClientProps) {
   const router = useRouter();

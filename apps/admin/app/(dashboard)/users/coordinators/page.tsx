@@ -13,7 +13,7 @@ export default async function AdminApprovedCoordinatorsPage() {
     .from('coordinator_profiles')
     .select('*, clubs(name), profiles(email, role)')
     .eq('status', 'approved')
-    .order('created_at', { ascending: false });
+    .order('name', { ascending: true });
 
   const coordinators: ApprovedCoordinatorRow[] = (data || []).map((row) => ({
     user_id: row.user_id,
